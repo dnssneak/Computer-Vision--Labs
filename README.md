@@ -60,9 +60,12 @@ This repository serves as a centralized hub for all practical lab work, code imp
 │   └── figures/                                       # Scatter plots (actual vs. predicted for each model) & RMSE comparison chart
 ├── Lab11 - Student Week/
 │   └── README.md                                      # Note: No lab session held due to Student Week
-└── Lab12/
-    ├── Lab12_FA23_BAI_020_YahyaTamimy.ipynb           # CNN feature-map pipeline, parameter audit & critical analysis notebook
-    └── Lab-Report-Lab12.md                            # Comprehensive report covering 5x4 filter stages, CNN audit & Q1–Q5
+├── Lab12/
+│   ├── Lab12_FA23_BAI_020_YahyaTamimy.ipynb           # CNN feature-map pipeline, parameter audit & critical analysis notebook
+│   └── Lab-Report-Lab12.md                            # Comprehensive report covering 5x4 filter stages, CNN audit & Q1–Q5
+└── Lab13/
+    ├── Lab13_FA23_BAI_020_YahyaTamimy.ipynb           # Vision Transformer (MiniViT) vs. StandardCNN on CIFAR-10 & patch-shuffling
+    └── Lab13_FA23-BAI-020_YahyaTamimy.md              # Lab 13 report: inductive bias, patch shuffling & self-attention dynamics
 ```
 
 ---
@@ -183,6 +186,22 @@ This repository serves as a centralized hub for all practical lab work, code imp
   * **Max vs. Average Pooling**: Max pooling preserved peak responses across thin edges and sharpened rims (**9.42%** strong pixels vs. **0.27%** with average pooling on the sharpen map), whereas average pooling better retained dark ink strokes on white backgrounds (**530** vs. **279** stroke pixels).
   * **Parameter Audit & Receptive Field**: Expanding kernels from 3×3 (**Model A: 710 params**) to 5×5 (**Model B: 1,750 params**) matched Keras `model.summary()` exactly and increased total parameters by **146.48%** (**173.33%** in conv layers). Replacing a 5×5 conv with two stacked 3×3 layers achieves the same 5×5 receptive field while saving **28%** of weights (`18C²` vs. `25C²`) and adding extra non-linearity.
   * **Commutativity & Filter Collapse**: Verified analytically and numerically that `ReLU(MaxPool(x)) = MaxPool(ReLU(x))` (allowing pooling first on 4× fewer elements), while demonstrating how identical initialization (cosine similarity **0.948**) or excessive learning rates (5/5 dead ReLU filters) cause filter redundancy—resolved via He initialization, lower learning rates, and Leaky ReLU (**100%** synthetic accuracy).
+
+### Lab 13: Vision Transformer (ViT) vs. CNN — Inductive Bias, Patch Shuffling & Self-Attention Dynamics
+* **Objective**: Implemented, trained from scratch, and compared a 3-layer Convolutional Neural Network (`StandardCNN`, **27,684** params) and a Vision Transformer (`MiniViT`, **20,964** params) on a balanced 4-class CIFAR-10 subset (`Airplane`, `Automobile`, `Bird`, `Cat`; 2,000 train / 500 test images, `seed = 23`, 10 epochs) to evaluate small-data inductive bias and robustness under $4 \times 4$ spatial patch shuffling.
+* **Key Findings**:
+
+  | Evaluation Metric / Condition | StandardCNN (Model A) | MiniViT (Model B) |
+  |---|---:|---:|
+  | Total Trainable Parameters | 27,684 | 20,964 |
+  | Training Time (10 Epochs, CPU) | 20.90 s | 29.39 s |
+  | Original Test Accuracy | **74.60%** | 60.60% |
+  | Patch-Shuffled Test Accuracy | 47.20% | **61.00%** |
+  | Accuracy Drop ($\Delta\%$) | **27.40%** | **-0.40%** |
+
+  * **Small-Data Inductive Bias**: `StandardCNN` outperformed `MiniViT` by **14.00 percentage points** on the original test set (**74.60%** vs. **60.60%**) and trained faster on CPU (**20.90 s** vs. **29.39 s**), demonstrating the advantage of built-in locality and translation equivariance in low-data regimes.
+  * **Patch-Shuffling Robustness**: `StandardCNN` suffered a sharp **27.40%** accuracy drop under $4 \times 4$ grid shuffling due to disrupted spatial feature alignment, whereas `MiniViT` remained virtually unchanged (**60.60%** → **61.00%**), behaving like a permutation-invariant bag-of-patches classifier when positional embeddings are under-converged.
+  * **Compute Efficiency**: Despite having fewer parameters, `MiniViT` required **40.6%** more CPU training time due to $O(N^2)$ pairwise self-attention across 65 tokens (`[CLS]` + 64 patches).
 
 ---
 
